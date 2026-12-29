@@ -250,6 +250,7 @@ mod embedded_io;
 mod hash;
 mod io;
 mod iter;
+mod proofs;
 mod tests;
 
 pub mod fixed;
