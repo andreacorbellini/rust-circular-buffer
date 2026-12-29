@@ -250,8 +250,12 @@ mod embedded_io;
 mod hash;
 mod io;
 mod iter;
-mod proofs;
+
+#[cfg(test)]
 mod tests;
+
+#[cfg(kani)]
+mod proofs;
 
 pub mod fixed;
 

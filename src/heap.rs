@@ -1,6 +1,8 @@
 // Copyright © 2026 Andrea Corbellini and contributors
 // SPDX-License-Identifier: BSD-3-Clause
 
+#![cfg(feature = "alloc")]
+
 //! Heap-allocated, variable-size circular buffer.
 
 use crate::CircularBuffer;
