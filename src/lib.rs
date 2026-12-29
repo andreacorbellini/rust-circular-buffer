@@ -289,8 +289,12 @@ const fn add_mod(x: usize, y: usize, m: usize) -> usize {
     debug_assert!(m > 0);
     debug_assert!(x <= m);
     debug_assert!(y <= m);
-    let (z, overflow) = x.overflowing_add(y);
-    (z + (overflow as usize) * (usize::MAX % m + 1)) % m
+    if m.is_power_of_two() {
+        return x.wrapping_add(y) & (m - 1);
+    }
+    let r = m - y;
+    let res = if x < r { x + y } else { x - r };
+    if res < m { res } else { 0 }
 }
 
 /// Returns `(x - y) % m` without risk of underflows if `x - y` is negative.
@@ -301,7 +305,13 @@ const fn sub_mod(x: usize, y: usize, m: usize) -> usize {
     debug_assert!(m > 0);
     debug_assert!(x <= m);
     debug_assert!(y <= m);
-    add_mod(x, m - y, m)
+    if y == 0 {
+        if x == m { 0 } else { x }
+    } else if x >= y {
+        x - y
+    } else {
+        m - (y - x)
+    }
 }
 
 /// Internal structure shared by `CircularBuffer`, `FixedCircularBuffer`, and `HeapCircularBuffer`.
@@ -867,7 +877,8 @@ impl<T> CircularBuffer<T> {
     #[inline]
     const fn inc_start(&mut self) {
         debug_assert!(self.inner.start < self.capacity(), "start out-of-bounds");
-        self.inner.start = add_mod(self.inner.start, 1, self.capacity());
+        let next = self.inner.start + 1;
+        self.inner.start = if next == self.capacity() { 0 } else { next };
     }
 
     #[inline]
