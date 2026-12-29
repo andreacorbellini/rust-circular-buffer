@@ -28,7 +28,6 @@ fn reference_sub_mod(x: usize, y: usize, m: usize) -> usize {
     usize::try_from(r).unwrap()
 }
 
-#[cfg(kani)]
 #[kani::proof]
 fn check_add_mod() {
     let x = kani::any();
@@ -42,7 +41,6 @@ fn check_add_mod() {
     assert_eq!(r, reference_add_mod(x, y, m));
 }
 
-#[cfg(kani)]
 #[kani::proof]
 fn check_sub_mod() {
     let x = kani::any();
