@@ -2128,6 +2128,16 @@ macro_rules! define_tests {
 
                 buf.consume(2);
                 assert_eq!(buf.fill_buf().unwrap(), b"");
+
+                // Consume 0, partial across wraparound, and amt > len.
+                buf.extend_from_slice(b"ghij");
+                buf.push_back(b'k');
+                buf.consume(0);
+                assert_eq!(buf, [b'h', b'i', b'j', b'k']);
+                buf.consume(3);
+                assert_eq!(buf, [b'k']);
+                buf.consume(10);
+                assert!(buf.is_empty());
             }
         }
 
@@ -2210,6 +2220,16 @@ macro_rules! define_tests {
 
                 buf.consume(2);
                 assert_eq!(buf.fill_buf().unwrap(), b"");
+
+                // Consume 0, partial across wraparound, and amt > len.
+                buf.extend_from_slice(b"ghij");
+                buf.push_back(b'k');
+                buf.consume(0);
+                assert_eq!(buf, [b'h', b'i', b'j', b'k']);
+                buf.consume(3);
+                assert_eq!(buf, [b'k']);
+                buf.consume(10);
+                assert!(buf.is_empty());
             }
         }
 
@@ -2297,6 +2317,16 @@ macro_rules! define_tests {
 
                     buf.consume(2);
                     assert_eq!(buf.fill_buf().await.unwrap(), b"");
+
+                    // Consume 0, partial across wraparound, and amt > len.
+                    buf.extend_from_slice(b"ghij");
+                    buf.push_back(b'k');
+                    buf.consume(0);
+                    assert_eq!(buf, [b'h', b'i', b'j', b'k']);
+                    buf.consume(3);
+                    assert_eq!(buf, [b'k']);
+                    buf.consume(10);
+                    assert!(buf.is_empty());
                 });
             }
         }

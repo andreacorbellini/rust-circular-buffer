@@ -49,7 +49,7 @@ impl BufRead for CircularBuffer<u8> {
 
     fn consume(&mut self, amt: usize) {
         let amt = cmp::min(amt, self.len());
-        self.drain(..amt);
+        self.truncate_front(self.len() - amt);
     }
 }
 
