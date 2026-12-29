@@ -32,5 +32,8 @@ rand = { version = "0.10.1" }
 name = "benchmark"
 harness = false
 
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
 [package.metadata.docs.rs]
 all-features = true
