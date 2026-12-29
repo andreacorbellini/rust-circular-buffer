@@ -1397,6 +1397,49 @@ macro_rules! define_tests {
         }
 
         #[test]
+        fn drain_front_wrapped() {
+            // Drain front elements when the buffer wraps around the physical boundary.
+            for consume in [0usize, 2, 4] {
+                let mut tracker = DropTracker::new();
+                let mut buf = $new_buffer::<_, 6>();
+                for i in 1..=9 {
+                    buf.push_back(tracker.track(i));
+                }
+                // Buffer holds [4, 5, 6, 7, 8, 9] with start = 3 (wrapped across end of backing storage).
+                assert_buf_eq!(buf, [4, 5, 6, 7, 8, 9]);
+                let mut drain = buf.drain(..4);
+                for expected in 4..(4 + consume as i32) {
+                    assert_eq!(drain.next().unwrap(), expected);
+                }
+                drop(drain);
+                assert_buf_eq!(buf, [8, 9]);
+                tracker.assert_all_alive([8, 9]);
+                tracker.assert_all_dropped([1, 2, 3, 4, 5, 6, 7]);
+            }
+        }
+
+        #[test]
+        fn drain_back_wrapped() {
+            // Drain back elements when the buffer wraps around the physical boundary.
+            for consume in [0usize, 2, 4] {
+                let mut tracker = DropTracker::new();
+                let mut buf = $new_buffer::<_, 6>();
+                for i in 1..=9 {
+                    buf.push_back(tracker.track(i));
+                }
+                assert_buf_eq!(buf, [4, 5, 6, 7, 8, 9]);
+                let mut drain = buf.drain(2..);
+                for expected in 6..(6 + consume as i32) {
+                    assert_eq!(drain.next().unwrap(), expected);
+                }
+                drop(drain);
+                assert_buf_eq!(buf, [4, 5]);
+                tracker.assert_all_alive([4, 5]);
+                tracker.assert_all_dropped([1, 2, 3, 6, 7, 8, 9]);
+            }
+        }
+
+        #[test]
         fn drain_middle_contiguous() {
             // Fully consume the drain
             let mut tracker = DropTracker::new();
