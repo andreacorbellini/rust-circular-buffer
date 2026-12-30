@@ -1,0 +1,72 @@
+name: Cargo Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  cargo-test:
+    name: cargo test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-all-features
+        run: |
+          cargo install --locked cargo-all-features
+      - name: Run tests (debug)
+        run: |
+          cargo all-features test
+      - name: Run tests (release)
+        run: |
+          cargo all-features test --release
+
+  cargo-clippy:
+    name: cargo clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Install cargo-all-features
+        run: |
+          cargo install --locked cargo-all-features
+      - name: Run clippy
+        run: |
+          cargo all-features clippy --all-targets -- --deny=warnings
+
+  cargo-fmt:
+    name: cargo fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rustfmt
+      - name: Install cargo-all-features
+        run: |
+          cargo install --locked cargo-all-features
+      - name: Run rustfmt
+        run: |
+          cargo fmt --check
+
+  cargo-kani:
+    name: cargo kani
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rustfmt
+      - name: Install kani
+        run: |
+          cargo install --locked kani-verifier
+          cargo kani setup
+      - name: Run kani
+        run: |
+          cargo kani
