@@ -60,7 +60,7 @@ impl embedded_io::BufRead for CircularBuffer<u8> {
 
     fn consume(&mut self, amt: usize) {
         let amt = core::cmp::min(amt, self.len());
-        self.drain(..amt);
+        self.truncate_front(self.len() - amt);
     }
 }
 
@@ -103,7 +103,7 @@ impl embedded_io_async::BufRead for CircularBuffer<u8> {
 
     fn consume(&mut self, amt: usize) {
         let amt = core::cmp::min(amt, self.len());
-        self.drain(..amt);
+        self.truncate_front(self.len() - amt);
     }
 }
 
