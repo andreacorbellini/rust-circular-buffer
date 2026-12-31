@@ -275,12 +275,22 @@ impl<T> Drop for Drain<'_, T> {
         // the back items depending on which one results in fewer data to be moved; however for now
         // only the implementation always moves the back items.
 
-        // TODO: optimize for the case where the hole is in the front or the back
         // TODO: optimize for the case where there are fewer items to move from the front
 
         // SAFETY: `buf` is a valid pointer because `Drain` holds a mutable reference to it.
         let buf = unsafe { self.buf.as_mut() };
         let mut remaining = self.buf_size - self.range.end;
+
+        if remaining == 0 {
+            buf.inner.size = self.range.start;
+            return;
+        }
+
+        if self.range.start == 0 {
+            buf.inner.start = add_mod(buf.inner.start, self.range.end, buf.capacity());
+            buf.inner.size = remaining;
+            return;
+        }
 
         let items = CircularSlicePtr::new(&mut buf.inner.items).add(buf.inner.start);
         let mut hole = items.add(self.range.start);
